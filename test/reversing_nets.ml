@@ -19,20 +19,20 @@ let ns1 : net_system = {
   m = m0
 }
 
-(* Firing m0' [t1> m1 *)
-let m1 = ((fire_tk ns1 m0' t1) |> unopt_net_system).m
+(* Firing m0 [t1> m1 *)
+let m1 = ((fire_tk ns1 t1 w0) |> unopt_net_system).m
 let show_m1 = marking_to_bindings m1
  
-(* Firing m0' [t2> m2 *)
-let m2 = ((fire_tk ns1 m0' t2) |> unopt_net_system).m
+(* Firing m0 [t2> m2 *)
+let m2 = ((fire_tk ns1 t2 w0) |> unopt_net_system).m
 let show_m2 = marking_to_bindings m2 
 
 (* Firing sequence m0 [t1;t2;t3> m3*)
-let m3 = ((firing_sequence_tk ns1 [m0'; m0'; m1'] [t1; t2; t3]) |> unopt_net_system).m
+let m3 = ((firing_sequence_tk ns1 [t1; t2; t3] [w0; w1; w2]) |> unopt_net_system).m
 let show_m3 = marking_to_bindings m3
 
 (* Firing sequence m0 [t1;t2;t4> m4*)
-let m4 = ((firing_sequence_tk ns1 [m0'; m0'; m1'] [t1; t2; t4]) |> unopt_net_system).m
+let m4 = ((firing_sequence_tk ns1 [t1; t2; t4] [w0; w2; w3]) |> unopt_net_system).m
 let show_m4 = marking_to_bindings m4
 
 (* ---- Key labelled net example ---- *)
@@ -96,7 +96,7 @@ let rnet1 = {
   rev_trans = [u1; u2; u3; u4]
 }
 
-let wst2 = Tok ("b", [Tok_empty], 3)
+let wst2 = Tok ("b", [w0], 3)
   
 (* Ths is the initial marking from the example 6 (Fig. 7) *)
 let m' : markingTok = make_marking [(s4, [w1]); (st4, [w1]); (st1, [w1]); (st2, [wst2])]

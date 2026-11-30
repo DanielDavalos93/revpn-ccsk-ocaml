@@ -1,7 +1,7 @@
 open Revpn_ccsk.Net
 open Revpn_ccsk.Token
 
-let e = Token.Tok_empty
+let e = Token.Tok ("", [], 0)
 
 let ms1 = Multiset.of_list [e; e]            (* {| e, e, w1 |} *)
 let ms2 = Multiset.of_list [e;e; w2]         (* {| e, w2 |}    *)

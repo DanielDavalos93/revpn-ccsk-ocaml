@@ -3,7 +3,6 @@ open Net
 
 module Token = struct
   type t =
-    | Tok_empty
     | Tok of (label * t list * int)
 (**
   Let {m N = \langle S, T, F, \lambda, \mathsf{A} \rangle} be a labelled net.
@@ -19,7 +18,7 @@ module Token = struct
 
   let rec size (tk : t) : int =
     match tk with
-    | Tok_empty -> 0
+    | Tok (_, [], _) -> 0
     | Tok (_, ws, _) -> 
       List.fold_left (fun m w -> max m (size w)) 0 ws + 1
     (** The {i size} of a token is defined as follows: 
@@ -155,21 +154,21 @@ open Token
 
 let kt (w : t) : int =
   match w with
-  | Tok_empty -> 0
+  | Tok (_,[],_) -> 0
   | Tok (_,_,j) -> j
 
 let label (w : t) : label =
   match w with
-  | Tok_empty -> ""
+  | Tok (_,[],_) -> ""
   | Tok (a,_,_) -> a
 
 let toks (w : t) : t list =
   match w with
-  | Tok_empty -> []
+  | Tok (_,[],_) -> []
   | Tok (_,w,_) -> w
 
 
-let w0 = Tok_empty                 (* size w0 -> 0 *)
+let w0 = Tok ("", [], 0)                 (* size w0 -> 0 *)
 
 let w1 = Tok ("a", [w0], 1)        (* size w1 -> 1 *)
 

@@ -32,8 +32,8 @@ let immediate_transitions (ln : labelled_net) : (transition * transition) list =
 
 
 (* Enabling and Firing for tokens *)
-let is_enabled_tk (ns : net_system) (tid : transition) : bool =
-  let inputs = input_arcs ns.net tid in
+let is_enabled_tk (ns : net_system) (t : transition) : bool =
+  let inputs = input_arcs ns.net t in
   List.for_all (fun p -> tokens_in ns.m p > 0) inputs
   (** [is_enabled_tk tn tid] checks if transition [tid] is enabled
     in the token net [tn].
@@ -52,13 +52,13 @@ let unopt_net_system (mso : net_system option) : net_system =
     {net = empty_label_net; m = empty_marking}
   | Some m -> m
 
-let fire_tk (ns : net_system) (m : markingTok) (tid : transition) : net_system option =
-  let pre  = input_arcs  ns.net tid in            (* •t *)
-  let post = output_arcs ns.net tid in            (* t• *)
+let fire_tk (ns : net_system) (t : transition) ws : net_system option =
+  let pre  = input_arcs  ns.net t in
+  let post = output_arcs ns.net t in
   let mem p l = List.exists (fun q -> Place.compare p q = 0) l in
   (* w_{s_i}: the token of m used in s_i ∈ •t (exactly one) *)
   let token_in p =
-    match Multiset.to_list (marking_of m p) with
+    match Multiset.to_list (marking_of ns.m p) with
     | [ w ] -> Some w
     | _ -> None in
   let used = List.map (fun p -> (p, token_in p)) pre in
@@ -69,7 +69,7 @@ let fire_tk (ns : net_system) (m : markingTok) (tid : transition) : net_system o
     (* w = (λ(t), <<w_s1,…,w_sn>>, i) *)
     let ws = List.filter_map snd used in
     let i  = List.fold_left (fun acc w -> max acc (next_id w)) 1 ws in
-    let w  = Token.Tok (ns.net.label_map tid, ws, i) in
+    let w  = Token.Tok (ns.net.label_map t, ws, i) in
     (* m'(s) for the places that change: •t ∪ t• *)
     let affected = pre @ List.filter (fun s -> not (mem s pre)) post in
     let step acc s =
@@ -101,24 +101,21 @@ let fire_tk (ns : net_system) (m : markingTok) (tid : transition) : net_system o
     Returns [None] if [m] is not a valid choice of tokens for [t]. *)
 
 
-let rec firing_sequence_tk (ns : net_system) (ms : markingTok list) (ts : transition list) : net_system option =
-  match ms, ts with
-  | [], []      -> Some ns
-  | m :: ms, t :: [] -> fire_tk ns m t
-  | m :: ms, t :: ts ->
-      if List.length ms == List.length ts then
-        match fire_tk ns m t with
-        | None     -> None
-        | Some ns' -> firing_sequence_tk ns' ms ts
-      else
-        None
-  | _, _    -> None
-  (** [firing_sequence_tk tn ts] fires all transitions in [ts] in order.
+let rec firing_sequence_tk (ns : net_system) (ts : transition list) (ws) : net_system option =
+  match ts, ws with
+  | [], [] -> Some ns
+  | [], _::_ -> None
+  | _::_, [] -> None
+  | t :: ts, w :: ws ->
+    match fire_tk ns t w with
+    | None     -> None
+    | Some ns' -> firing_sequence_tk ns' ts ws
+ (** [firing_sequence_tk tn ts] fires all transitions in [ts] in order.
     Returns [Some tn'] if every step succeeds, [None] at first failure. *)
 
 let is_initial (n : net_system) (m : markingTok) : bool =
   List.for_all (fun s -> 
-    is_subset ((marking_of m s) |> Multiset.to_list) [Tok_empty]
+    is_subset ((marking_of m s) |> Multiset.to_list) [Tok ("",[],0)]
     ) n.net.places
 
 
@@ -272,9 +269,10 @@ module ReversingNet = struct
         List.for_all (fun w' ->
           List.exists (fun s' ->
             let m_keypl_t = fun t' -> List.map (fun p -> marking_of m p) (keypl rn.key_net t') in
-            List.exists (fun t' -> List.mem w' (m_keypl_t t') || w' = Multiset.of_list [Tok_empty]
+            List.exists (fun t' -> 
+              List.mem w' (m_keypl_t t') || w' = Multiset.of_list [Tok ("",[],0)]
             ) (preset_of_place net s')
-          ) (preset_of_transition net u)
+          ) (postset_of_transition net u)
         ) ws'
       ) (marking_of m s |> Multiset.to_list)
     ) (preset_of_transition net u)
