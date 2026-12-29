@@ -251,30 +251,29 @@ module ReversingNet = struct
     {math 
     \begin{align*}
     &\forall s \in {}^{\bullet}u,\\
-    & \quad \exists w \in m(s), \mathsf{label}(w) = \lambda(t) \wedge \\
-    & \qquad \forall w'\in \lfloor w \rfloor,\\
-    & \quad \qquad \exists s' \in u^{\bullet},\\
-    & \qquad \qquad \exists t' ∈ {}^{\bullet}s, 
-        w′ \in m(\mathsf{keypl}(t)) \vee w′ = (\cdot, \langle\!\langle \rangle\!\rangle, ·)
+    & \quad \exists w \in m(s), \mathsf{label}(w) = \lambda(t) \wedge 
+      w \in m(\mathsf{keypl}(t))
     \end{align*}
     }
 *)
   let is_enabled (rn : reversing_net) (m : markingTok) (u : transition) =
     let rt = !! (reverse_transition rn u) 0 in
     let net = rn.key_net.net in
+    let m_keypl = marking_of m (!! (keypl rn.key_net rt) 0) |> Multiset.to_list in
     List.mem u rn.rev_trans && 
     List.for_all (fun s ->
       List.exists (fun w -> label w = net.label_map rt &&
-      let ws' = List.map (fun ws -> Multiset.of_list [ws]) (toks w) in
-        List.for_all (fun w' ->
-          List.exists (fun s' ->
-            let m_keypl_t = fun t' -> List.map (fun p -> marking_of m p) (keypl rn.key_net t') in
-            List.exists (fun t' -> 
-              List.mem w' (m_keypl_t t') || w' = Multiset.of_list [Tok ("",[],0)]
-            ) (preset_of_place net s')
-          ) (postset_of_transition net u)
-        ) ws'
+      (* let ws' = List.map (fun ws -> Multiset.of_list [ws]) (toks w) in *)
+      (*   List.for_all (fun w' -> *)
+      (*     List.exists (fun s' -> *)
+            (* List.exists (fun t' ->  *)
+              List.mem w m_keypl || w = Tok ("",[],0)
+            (* ) (preset_of_place net s') *)
+          (* ) (postset_of_transition net u) *)
+        (* ) ws' *)
       ) (marking_of m s |> Multiset.to_list)
     ) (preset_of_transition net u)
 
+
+  (* let firing (rn : reversing_net) (m : markingTok) (u : transition) *)
 end

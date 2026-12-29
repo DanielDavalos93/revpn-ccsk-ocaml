@@ -109,7 +109,7 @@ let () =
   assert (is_key_net knet_r == false);
   assert (List.length knet1.net.transitions == List.length knet1.key); (* |T| = |S_k| *)
   assert (is_reversible_labelled_net rnet1 == true);
-  (* assert (ReversingNet.is_enabled )  *)
+  assert (ReversingNet.is_enabled rnet1 (make_marking [(st1, [w1]); (s2, [w1])]) u1 == true);
 
 (* let pl_ex : place list = (generate_place 4) @ key_ex *)
 (**)
